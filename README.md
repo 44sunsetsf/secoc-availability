@@ -3,7 +3,7 @@
 **A simulation study of message availability with AUTOSAR SecOC on CAN**
 Yunfan Zhang · MSc thesis research, Chalmers University of Technology
 
-[中文导览](中文导览.md) · [Interactive explorer](https://github.com/44sunsetsf/secoc-availability/releases/latest/download/explorer.html) (download and open in a browser; it works offline) · [Technical details](docs/details.md)
+[中文导览](中文导览.md) · [Interactive explorer](https://44sunsetsf.github.io/secoc-availability/explorer.html) (opens in the browser) · [Technical details](docs/details.md)
 
 ## The problem in one minute
 
@@ -76,7 +76,7 @@ Meeting the budget does not by itself make a setting the right choice.
 
 ## Look at it yourself
 
-- **Interactive explorer:** [download explorer.html](https://github.com/44sunsetsf/secoc-availability/releases/latest/download/explorer.html) and open it in a browser. Pick any message, scenario and budget to see every setting's outage, its cost, and whether it fits.
+- **Interactive explorer:** [open it online](https://44sunsetsf.github.io/secoc-availability/explorer.html), or [download explorer.html](https://github.com/44sunsetsf/secoc-availability/releases/latest/download/explorer.html) to use it offline. Pick any message, scenario and budget to see every setting's outage, its cost, and whether it fits.
 - **Check the numbers:** with Python 3.11 or later and no other packages, run `python3 verify.py` and `python3 -m unittest` from the repository root. The first recomputes the published summaries from the raw data; the tests check the main numbers quoted on this page against the data.
 - **What is included:** the recorded simulation data and every analysis script. The simulator itself is not part of this release.
 - **Data files, definitions and extra checks:** see [docs/details.md](docs/details.md).
