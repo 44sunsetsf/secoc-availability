@@ -99,6 +99,24 @@ def audit():
         len(variants) == 9 and all(len(v) == 6048 for v in variants.values()), "sensitivity grid"
     )
     print("Validated loss counts for 54,432 sensitivity observations.")
+    print("Reversed option labels, decoded to the original meanings:")
+    for r in pilot.evaluate(True):
+        print(r)
+    flips = sum(x["prediction"] != y["prediction"] for x, y in zip(trial, rows("reversed.csv")))
+    print(f"Changed decisions: {flips}/{len(trial)}")
+    periods = {r["target"]: float(r["period_ms"]) for r in cells}
+    checks = defaultdict(list)
+    for r in rows("restart_check.csv"):
+        checks[r["variant"]].append(r)
+    require(len(checks) == 9, "restart variants")
+    for v, rs in checks.items():
+        require(len(rs) == len({(r["target"], r["seed"], r["load"]) for r in rs}) == 144, v)
+        peaks = [
+            max(float(r[k]) / periods[r["target"]] for r in rs)
+            for k in ("C5_0", "C5_10", "C3_50", "C5_50")
+        ]
+        require(peaks == sorted(peaks), v)
+    print("Checked restart comparison across 9 settings.")
 
 
 if __name__ == "__main__":

@@ -49,7 +49,14 @@ def label(r, p, field):
     raise KeyError(field)
 
 
-def tasks():
+def swap(text, field):
+    import re
+
+    labels = "ABC" if field == "severity" else "AB"
+    return re.sub(r"\b[ABC]\b", lambda m: m[0].translate(str.maketrans(labels, labels[::-1])), text)
+
+
+def tasks(reverse=False):
     data = cases()
     for (a, p), r in sorted(data.items()):
         others = [(q, v) for (b, q), v in sorted(data.items()) if b == a and q != p]
@@ -68,6 +75,8 @@ def tasks():
                             f"Answer {label(v,q,field)}.\n"
                         )
                 prompt += f"Period {p} ms, budget {5*p} ms. Reply with one letter."
+                if reverse:
+                    prompt = swap(prompt, field)
                 yield dict(
                     scenario=a,
                     period_ms=p,
@@ -78,7 +87,7 @@ def tasks():
                 ), prompt, label(r, p, field)
 
 
-def infer():
+def infer(reverse=False):
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
@@ -91,22 +100,24 @@ def infer():
     if any(len(i) != 1 for i in ids.values()):
         raise RuntimeError("single-token options required")
     with torch.inference_mode():
-        for i, (meta, prompt, gold) in enumerate(tasks(), 1):
+        for i, (meta, prompt, gold) in enumerate(tasks(reverse), 1):
             t = tok.apply_chat_template(
                 [dict(role="user", content=prompt)], add_generation_prompt=True, return_tensors="pt"
             )
             logits = model(t, use_cache=False, num_logits_to_keep=1).logits[0, -1]
             options = "ABC" if meta["field"] == "severity" else "AB"
             pick = max(options, key=lambda x: logits[ids[x][0]].item())
+            if reverse:
+                pick = swap(pick, meta["field"])
             yield {**meta, "prediction": pick, "gold": gold}
             if i % 24 == 0:
                 print(i, flush=True)
 
 
-def evaluate():
-    with (DATA / "pilot.csv").open() as f:
+def evaluate(reverse=False):
+    with (DATA / ("reversed.csv" if reverse else "pilot.csv")).open() as f:
         rows = list(csv.DictReader(f))
-    protocol = list(tasks())
+    protocol = list(tasks(reverse))
     if len(rows) != len(protocol):
         raise ValueError("incomplete or duplicated trial set")
     for (meta, _, gold), r in zip(protocol, rows):
@@ -148,10 +159,11 @@ def evaluate():
 if __name__ == "__main__":
     import sys
 
+    reverse = "--reverse" in sys.argv
     if "--infer" in sys.argv:
-        rows = list(infer())
-        with (DATA / "pilot.csv").open("w") as f:
+        rows = list(infer(reverse))
+        with (DATA / ("reversed.csv" if reverse else "pilot.csv")).open("w") as f:
             w = csv.DictWriter(f, fieldnames=rows[0], lineterminator="\n")
             w.writeheader()
             w.writerows(rows)
-    print(evaluate())
+    print(evaluate(reverse))

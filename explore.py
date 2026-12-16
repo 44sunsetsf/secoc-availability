@@ -95,7 +95,7 @@ table{width:100%;border-collapse:collapse;white-space:nowrap}td,th{border-bottom
 <h2>02 &nbsp; Does more context help?</h2>
 <p>Correct answers out of 24 for each question. One small model, one prompt per condition. Examples come only from other message periods.</p>
 <section><div class="scroll"><table><thead><tr><th>Question</th><th>Majority prior</th><th>Model alone</th><th>With examples</th></tr></thead><tbody>__PILOT__</tbody></table></div>
-<p>Context improved two raw counts and reduced the third. Class imbalance matters. See the balanced accuracy numbers in the repository before drawing conclusions.</p></section>
+<p>Context improved two raw counts and reduced the third. <strong>58 of 144 answers changed</strong> when the same choices were assigned reversed letters. The results are sensitive to prompt format.</p></section>
 <footer>Simulation study · No hardware or production validation · All measurements embedded locally.</footer>
 <script>
 const data=__DATA__, labels=__SCENARIOS__,get=id=>document.getElementById(id);

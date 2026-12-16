@@ -24,6 +24,13 @@ class PilotChecks(unittest.TestCase):
         self.assertEqual([r["alone"][0] for r in m], [7, 2, 15])
         self.assertEqual([r["context"][0] for r in m], [8, 6, 13])
 
+    def test_remapping(self):
+        for (_, text, gold), (meta, flipped, same) in zip(pilot.tasks(), pilot.tasks(True)):
+            self.assertEqual(gold, same)
+            self.assertNotEqual(text, flipped)
+            self.assertEqual(pilot.swap(flipped, meta["field"]), text)
+        self.assertEqual([r["context"][0] for r in pilot.evaluate(True)], [10, 8, 15])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -35,6 +35,12 @@ In the frozen-counter A3 case, all 2,016 paired traces have identical longest de
 
 Each case takes the maximum across messages of one period and one scenario. The model chooses a letter by its next-token score. The pilot has 24 cases, three questions and two conditions, giving 144 predictions. For a held-out period, examples use only the three other periods in the same scenario. The prior uses all training scenarios. Severity here is a local ratio band, separate from the CVSS calculation. This small, fixed-choice experiment does not measure free-text quality or engineer usefulness.
 
+### Two robustness checks
+
+**Change the answer letters.** I repeated all 144 predictions with the letters reversed in the options and examples, decoding back to the original meanings. **58 of 144 answers changed**, including 20 of the 24 candidate decisions with examples. The candidate results then tied at 15/24. This sensitivity limits any claim about the benefit of context. Run `python3 pilot.py --reverse` to rescore or add `--infer` to rerun inference with the cached model.
+
+**Vary the reply delay.** A separate restart study added 3,888 observations. Across nine settings, the largest observed interruption with immediate on-demand synchronisation ranged from 11.08 to 11.09 periods. At a 50 ms reply delay the range was 21.07–21.13 periods, slightly above periodic synchronisation every 50 ms (20.07–20.08). Several settings change assumptions irrelevant to restart, so these are correlated checks, not nine independent replications.
+
 ## Reproduce from the measurements
 
 Python 3.11+ with its standard library is enough for the recorded analysis. Run from the repository root.
@@ -61,6 +67,8 @@ Optional inference uses a locally cached [Qwen2.5-0.5B-Instruct](https://hugging
 | budget_corrections.csv | 18 changed selections after testing budgets in milliseconds before rounding, including 3 pooled and 15 load-specific decisions. |
 | score_assumptions.csv | Sensitivity of 252 baseline scores to mapping assumptions for budgets of 2, 5 and 10 periods. These scores use research assumptions and are not official vulnerability ratings. |
 | pilot.csv | Prompt hashes, held-out periods, answers and labels. |
+| reversed.csv | Same tasks with reversed answer letters. Predictions are decoded to the original letters. |
+| restart_check.csv | Matched A4 measurements in ms. Three targets, two loads and 24 timings for each setting. C3 values come from the earlier sensitivity run. |
 | manifest.csv | SHA-256 digests of the measurement files. |
 
 **Scope.** The traffic is synthetic, based on the modified SAE set from [CANASTA](https://doi.org/10.1109/TVT.2023.3258746), with assumed timing and freshness parameters. Sample maxima depend on the grid. A timing improvement can come at a cost in frame size, verification work or integrity margin. A budget pass alone is insufficient to recommend a deployment. There are no vehicle measurements, company data or production claims here.
