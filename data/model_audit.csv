@@ -1,0 +1,5 @@
+group,n,branch_mismatch,large_error,mae,max_error,strict_over,over_2ms,largest_excess_ms
+A1,360,11,21,19.74,934.636,20,0,0.772
+A2,160,1,2,4.617,580.718,80,0,0.718
+A3,40,0,0,0.589,10.458,20,0,0.728
+A4,40,,0,1.344,10.516,4,0,0.516
