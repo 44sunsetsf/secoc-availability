@@ -1,6 +1,6 @@
 # When can a car's message be trusted again?
 
-**A simulation study of message availability with AUTOSAR SecOC on CAN**
+**A simulation study of message availability with AUTOSAR SecOC on CAN**<br>
 Yunfan Zhang · MSc thesis research, Chalmers University of Technology
 
 [中文导览](中文导览.md) · [Interactive explorer](https://44sunsetsf.github.io/secoc-availability/explorer.html) (opens in the browser) · [Technical details](docs/details.md)
