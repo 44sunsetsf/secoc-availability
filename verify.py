@@ -7,8 +7,6 @@ from collections import defaultdict
 from pathlib import Path
 from statistics import median, mean
 
-import pilot
-
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "data"
 
@@ -82,15 +80,6 @@ def audit():
         "coverage",
     )
     print(f"Strict coverage 476/600; +2 ms coverage 600/600; largest excess {max(excess)} ms.")
-    print("Pilot: correct count and balanced accuracy")
-    for r in pilot.evaluate():
-        print(r)
-    trial = list(rows("pilot.csv"))
-    for arm in ("alone", "other_periods"):
-        rs = [x for x in trial if x["arm"] == arm and x["field"] == "candidate"]
-        fp = sum(x["prediction"] == "B" and x["gold"] == "A" for x in rs)
-        fn = sum(x["prediction"] == "A" and x["gold"] == "B" for x in rs)
-        print(arm, "false passes", fp, "false failures", fn)
     variants = defaultdict(list)
     for r in rows("sensitivity.csv.gz"):
         require(int(r["lost"]) == sum(int(r[n]) for n in ("missed", "not_sent", "rejected")), r)
@@ -99,11 +88,6 @@ def audit():
         len(variants) == 9 and all(len(v) == 6048 for v in variants.values()), "sensitivity grid"
     )
     print("Validated loss counts for 54,432 sensitivity observations.")
-    print("Reversed option labels, decoded to the original meanings:")
-    for r in pilot.evaluate(True):
-        print(r)
-    flips = sum(x["prediction"] != y["prediction"] for x, y in zip(trial, rows("reversed.csv")))
-    print(f"Changed decisions: {flips}/{len(trial)}")
     periods = {r["target"]: float(r["period_ms"]) for r in cells}
     checks = defaultdict(list)
     for r in rows("restart_check.csv"):
@@ -116,7 +100,7 @@ def audit():
             for k in ("C5_0", "C5_10", "C3_50", "C5_50")
         ]
         require(peaks == sorted(peaks), v)
-    print("Checked restart comparison across 9 settings.")
+    print("Checked restart comparison across 9 modelling variants.")
 
 
 if __name__ == "__main__":
